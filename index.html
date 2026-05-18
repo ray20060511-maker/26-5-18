@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 萌寵交流谷 🐾</title>
+    <style>
+        /* ========== 活潑可愛風格 CSS ========== */
+        :root {
+            --primary-color: #ff9a9e;
+            --secondary-color: #fecfef;
+            --bg-color: #fffaf0;
+            --text-color: #555;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            background-image: radial-gradient(var(--secondary-color) 10%, transparent 10%);
+            background-size: 20px 20px;
+        }
+
+        /* 導覽列 */
+        nav {
+            background: var(--primary-color);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav h1 {
+            margin: 0;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .nav-links button {
+            background: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: transform 0.2s;
+        }
+
+        .nav-links button:hover {
+            transform: scale(1.05);
+        }
+
+        /* 容器與視圖切換 */
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .view {
+            display: none; /* 預設隱藏所有視圖 */
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view.active {
+            display: block; /* 顯示當前視圖 */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 卡片與表單設計 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 15px rgba(255, 154, 158, 0.2);
+            margin-bottom: 20px;
+            border: 2px dashed var(--secondary-color);
+        }
+
+        h2 { color: var(--primary-color); text-align: center; }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid var(--secondary-color);
+            border-radius: 15px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover { background: #ff7e83; }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            margin-top: 10px;
+        }
+
+        /* CAPTCHA 網格設計 */
+        .captcha-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .captcha-item {
+            aspect-ratio: 1;
+            background-color: var(--bg-color);
+            background-size: cover;
+            background-position: center;
+            border: 3px solid var(--secondary-color);
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .captcha-item:hover {
+            transform: scale(1.05);
+        }
+
+        .captcha-item.selected {
+            border-color: var(--primary-color);
+            background: var(--secondary-color);
+            transform: scale(0.95);
+            box-shadow: 0 0 15px rgba(255, 154, 158, 0.4);
+        }
+
+        /* 貼文區域 */
+        .post {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+            margin-right: 15px;
+        }
+
+        .post-image {
+            width: 100%;
+            border-radius: 15px;
+            margin-top: 10px;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-icon {
+            cursor: pointer;
+            font-size: 20px;
+            user-select: none;
+        }
+
+        /* 留言區 */
+        .comments-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--secondary-color);
+        }
+        
+        .comment {
+            background: var(--secondary-color);
+            padding: 10px 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .comment-input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .comment-input-area input { margin: 0; }
+        .comment-input-area button { width: auto; padding: 10px 20px; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1 onclick="navigateTo('public-view')">🐾 萌寵交流谷</h1>
+        <div class="nav-links" id="nav-buttons">
+            </div>
+    </nav>
+
+    <div class="container">
+        
+        <div id="login-view" class="view card">
+            <div id="login-form">
+                <h2>🐶 歡迎回來！請登入</h2>
+                <input type="text" id="login-id" placeholder="請輸入 ID">
+                <input type="password" id="login-pwd" placeholder="請輸入密碼">
+                <button class="btn" onclick="login()">登入</button>
+                <button class="btn btn-outline" onclick="toggleAuthMode()">還沒有帳號？去註冊 🐱</button>
+            </div>
+            <div id="register-form" style="display: none;">
+                <h2>🐱 註冊新帳號</h2>
+                <input type="text" id="reg-id" placeholder="設定 ID (登入用)">
+                <input type="text" id="reg-name" placeholder="設定你的暱稱">
+                <input type="password" id="reg-pwd" placeholder="設定密碼">
+                <label style="font-size: 14px; color: gray;">上傳頭貼：</label>
+                <input type="file" id="reg-avatar" accept="image/*">
+                <button class="btn" onclick="register()">註冊並登入</button>
+                <button class="btn btn-outline" onclick="toggleAuthMode()">已有帳號？去登入 🐶</button>
+            </div>
+        </div>
+
+        <div id="captcha-view" class="view card">
+            <h2>🤖 真人驗證</h2>
+            <p id="captcha-instruction" style="text-align: center; font-size: 18px; font-weight: bold; margin-bottom: 10px;"></p>
+            <p style="text-align: center; color: gray; font-size: 14px; margin-top: 0;">為了保護您的帳號安全，請完成圖片選取驗證。</p>
+            <div id="captcha-grid" class="captcha-grid">
+                <!-- 九宮格由 JS 動態產生 -->
+            </div>
+            <button class="btn" onclick="verifyCaptcha()">驗證並登入</button>
+            <button class="btn btn-outline" onclick="cancelCaptcha()">取消登入</button>
+        </div>
+
+        <div id="home-view" class="view">
+            <div class="card" style="text-align: center;">
+                <img id="my-avatar" class="avatar" src="" style="width: 100px; height: 100px;">
+                <h2 id="my-name">我的暱稱</h2>
+                <p>ID: <span id="my-id"></span></p>
+                <button class="btn btn-outline" style="margin-bottom: 10px;" onclick="navigateTo('edit-profile-view')">✏️ 編輯個人資料</button>
+                <button class="btn" onclick="navigateTo('create-post-view')">✨ 新增貼文 ✨</button>
+            </div>
+            <h3>📚 我的貼文紀錄</h3>
+            <div id="my-posts-container"></div>
+        </div>
+
+        <div id="edit-profile-view" class="view card">
+            <h2>✏️ 編輯個人資料</h2>
+            <input type="text" id="edit-name" placeholder="修改你的暱稱">
+            <label style="font-size: 14px; color: gray;">更換頭貼 (選填)：</label>
+            <input type="file" id="edit-avatar" accept="image/*">
+            <button class="btn" onclick="saveProfile()">💾 儲存修改</button>
+            <button class="btn btn-outline" onclick="navigateTo('home-view')">取消</button>
+        </div>
+
+        <div id="user-profile-view" class="view">
+            <div class="card" style="text-align: center;">
+                <img id="user-profile-avatar" class="avatar" src="" style="width: 100px; height: 100px;">
+                <h2 id="user-profile-name">暱稱</h2>
+                <p>ID: <span id="user-profile-id"></span></p>
+                <button class="btn btn-outline" style="margin-top: 10px;" onclick="navigateTo('public-view')">⬅️ 返回分享區</button>
+            </div>
+            <h3>📚 貼文紀錄</h3>
+            <div id="user-profile-posts-container"></div>
+        </div>
+
+        <div id="create-post-view" class="view card">
+            <h2>✍️ 發布新貼文</h2>
+            <div class="post-header">
+                <img id="post-author-avatar" class="avatar" src="">
+                <div>
+                    <strong id="post-author-name"></strong>
+                    <div style="font-size: 12px; color: gray;">ID: <span id="post-author-id"></span></div>
+                </div>
+            </div>
+            <input type="text" id="post-title" placeholder="發布主題 (例如：今天帶狗狗去公園！)">
+            <textarea id="post-content" rows="5" placeholder="想分享些什麼呢...？"></textarea>
+            <label style="font-size: 14px; color: gray;">上傳照片 (選填)：</label>
+            <input type="file" id="post-image" accept="image/*">
+            <button class="btn" onclick="createPost()">🚀 發布貼文</button>
+            <button class="btn btn-outline" onclick="navigateTo('home-view')">取消</button>
+        </div>
+
+        <div id="public-view" class="view active">
+            <h2>🌟 寵物分享區 🌟</h2>
+            <p style="text-align: center; color: gray;">來看看大家的可愛毛孩吧！</p>
+            <div id="public-posts-container"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // 資料庫模擬 (使用 localStorage)
+        let users = JSON.parse(localStorage.getItem('pet_users')) || [];
+        let posts = JSON.parse(localStorage.getItem('pet_posts')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('pet_currentUser')) || null;
+
+        // 雙重驗證狀態
+        let pendingUser = null;
+        let captchaTarget = '';
+        let captchaGridData = [];
+
+        const defaultAvatar = 'https://api.dicebear.com/7.x/adventurer/svg?seed=Lucky';
+
+        // 初始化
+        function init() {
+            updateNav();
+            if (currentUser) {
+                navigateTo('public-view');
+            } else {
+                navigateTo('public-view'); // 預設訪客看分享區
+            }
+        }
+
+        // --- 視圖切換 ---
+        function navigateTo(viewId, data) {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+
+            if (viewId === 'home-view') loadPersonalHome();
+            if (viewId === 'public-view') loadPublicPosts();
+            if (viewId === 'create-post-view') loadCreatePostInfo();
+            if (viewId === 'edit-profile-view') loadEditProfileInfo();
+            if (viewId === 'user-profile-view') loadUserProfile(data);
+        }
+
+        function updateNav() {
+            const navButtons = document.getElementById('nav-buttons');
+            if (currentUser) {
+                navButtons.innerHTML = `
+                    <button onclick="navigateTo('public-view')">分享區 🌍</button>
+                    <button onclick="navigateTo('home-view')">個人首頁 🏠</button>
+                    <button onclick="logout()">登出 🚪</button>
+                `;
+            } else {
+                navButtons.innerHTML = `
+                    <button onclick="navigateTo('public-view')">分享區 🌍</button>
+                    <button onclick="navigateTo('login-view')">登入/註冊 🔑</button>
+                `;
+            }
+        }
+
+        // --- 登入與註冊 ---
+        function toggleAuthMode() {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                regForm.style.display = 'none';
+            } else {
+                loginForm.style.display = 'none';
+                regForm.style.display = 'block';
+            }
+        }
+
+        async function register() {
+            const id = document.getElementById('reg-id').value.trim();
+            const name = document.getElementById('reg-name').value.trim();
+            const pwd = document.getElementById('reg-pwd').value.trim();
+            const fileInput = document.getElementById('reg-avatar');
+
+            if (!id || !name || !pwd) return alert('ID、暱稱和密碼為必填唷！');
+            if (users.find(u => u.id === id)) return alert('這個 ID 已經被註冊過囉！');
+
+            let avatarData = defaultAvatar;
+            if (fileInput.files.length > 0) {
+                avatarData = await getBase64(fileInput.files[0]);
+            }
+
+            const newUser = { id, name, pwd, avatar: avatarData };
+            users.push(newUser);
+            saveData();
+            
+            // 自動登入
+            currentUser = newUser;
+            saveData();
+            alert('註冊成功！歡迎加入萌寵交流谷 🎉');
+            updateNav();
+            navigateTo('home-view');
+        }
+
+        function login() {
+            const id = document.getElementById('login-id').value.trim();
+            const pwd = document.getElementById('login-pwd').value.trim();
+            
+            const user = users.find(u => u.id === id && u.pwd === pwd);
+            if (user) {
+                // 帳密正確，進入圖片驗證流程
+                pendingUser = user;
+                generateCaptcha();
+                navigateTo('captcha-view');
+            } else {
+                alert('ID 或密碼錯誤，請再試一次！');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            saveData();
+            updateNav();
+            navigateTo('public-view');
+        }
+
+        // --- 雙重驗證 (圖片 CAPTCHA) ---
+        const petCategories = [
+            { id: 'dog', name: '狗狗' },
+            { id: 'cat', name: '貓咪' },
+            { id: 'rabbit', name: '兔子' },
+            { id: 'bird', name: '小鳥' },
+            { id: 'hamster', name: '倉鼠' }
+        ];
+
+        function generateCaptcha() {
+            // 隨機選擇目標動物
+            const targetIndex = Math.floor(Math.random() * 2); // 目標為狗狗(0)或貓咪(1)
+            const targetPet = petCategories[targetIndex];
+            captchaTarget = targetPet.id;
+            
+            const instructionEl = document.getElementById('captcha-instruction');
+            instructionEl.innerHTML = `請選出所有包含 <span style="font-size:24px; color:var(--primary-color);">${targetPet.name}</span> 的圖片`;
+
+            // 產生 9 個格子的資料
+            captchaGridData = [];
+            const targetCount = Math.floor(Math.random() * 3) + 2; // 2 到 4 個目標
+            
+            for (let i = 0; i < 9; i++) {
+                const randomLock = Math.floor(Math.random() * 10000);
+                if (i < targetCount) {
+                    captchaGridData.push({ 
+                        imageUrl: `https://loremflickr.com/200/200/${targetPet.id}?lock=${randomLock}`,
+                        isTarget: true, 
+                        selected: false 
+                    });
+                } else {
+                    let randomOther;
+                    do {
+                        // 避免干擾項目與目標相同
+                        randomOther = petCategories[Math.floor(Math.random() * petCategories.length)].id;
+                    } while (randomOther === targetPet.id);
+                    captchaGridData.push({ 
+                        imageUrl: `https://loremflickr.com/200/200/${randomOther}?lock=${randomLock}`,
+                        isTarget: false, 
+                        selected: false 
+                    });
+                }
+            }
+
+            // 打亂陣列順序 (Fisher-Yates Shuffle)
+            for (let i = captchaGridData.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [captchaGridData[i], captchaGridData[j]] = [captchaGridData[j], captchaGridData[i]];
+            }
+
+            renderCaptcha();
+        }
+
+        function renderCaptcha() {
+            const grid = document.getElementById('captcha-grid');
+            grid.innerHTML = '';
+            captchaGridData.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = `captcha-item ${item.selected ? 'selected' : ''}`;
+                div.style.backgroundImage = `url('${item.imageUrl}')`;
+                div.onclick = () => {
+                    item.selected = !item.selected;
+                    renderCaptcha();
+                };
+                grid.appendChild(div);
+            });
+        }
+
+        function verifyCaptcha() {
+            let isCorrect = true;
+            let selectedTargetCount = 0;
+            let totalTargetCount = 0;
+
+            captchaGridData.forEach(item => {
+                if (item.isTarget) totalTargetCount++;
+                if (item.selected) {
+                    if (!item.isTarget) isCorrect = false; // 選到錯的干擾項
+                    else selectedTargetCount++;
+                }
+            });
+
+            if (isCorrect && selectedTargetCount === totalTargetCount) {
+                // 驗證成功
+                currentUser = pendingUser;
+                pendingUser = null;
+                
+                // 清空登入表單密碼
+                document.getElementById('login-pwd').value = '';
+                
+                saveData();
+                updateNav();
+                navigateTo('home-view');
+            } else {
+                // 驗證失敗
+                alert('Oops！您選錯囉，或是漏選了，請再試一次！');
+                generateCaptcha(); // 重新產生題目
+            }
+        }
+
+        function cancelCaptcha() {
+            pendingUser = null;
+            document.getElementById('login-pwd').value = ''; // 清空密碼
+            navigateTo('login-view');
+        }
+
+        // --- 個人首頁與發文 ---
+        function loadPersonalHome() {
+            if (!currentUser) return navigateTo('login-view');
+            document.getElementById('my-avatar').src = currentUser.avatar;
+            document.getElementById('my-name').innerText = currentUser.name;
+            document.getElementById('my-id').innerText = currentUser.id;
+
+            const myPosts = posts.filter(p => p.authorId === currentUser.id);
+            renderPosts(myPosts, 'my-posts-container');
+        }
+
+        function loadEditProfileInfo() {
+            if (!currentUser) return navigateTo('login-view');
+            document.getElementById('edit-name').value = currentUser.name;
+            document.getElementById('edit-avatar').value = '';
+        }
+
+        async function saveProfile() {
+            if (!currentUser) return navigateTo('login-view');
+            const newName = document.getElementById('edit-name').value.trim();
+            const fileInput = document.getElementById('edit-avatar');
+
+            if (!newName) return alert('暱稱不能為空喔！');
+
+            let newAvatar = currentUser.avatar;
+            if (fileInput.files.length > 0) {
+                newAvatar = await getBase64(fileInput.files[0]);
+            }
+
+            // 更新 currentUser
+            currentUser.name = newName;
+            currentUser.avatar = newAvatar;
+
+            // 更新 users 陣列
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].name = newName;
+                users[userIndex].avatar = newAvatar;
+            }
+
+            // 更新 posts 中的作者資訊
+            posts.forEach(post => {
+                if (post.authorId === currentUser.id) {
+                    post.authorName = newName;
+                    post.authorAvatar = newAvatar;
+                }
+            });
+
+            saveData();
+            alert('個人資料更新成功！🎉');
+            navigateTo('home-view');
+        }
+
+        function loadUserProfile(userId) {
+            if (currentUser && currentUser.id === userId) {
+                // 如果點擊的是自己，直接導向個人首頁
+                return navigateTo('home-view');
+            }
+            
+            const user = users.find(u => u.id === userId);
+            if (!user) {
+                alert('找不到該使用者！可能已經被系統刪除了 🐾');
+                return navigateTo('public-view');
+            }
+
+            document.getElementById('user-profile-avatar').src = user.avatar;
+            document.getElementById('user-profile-name').innerText = user.name;
+            document.getElementById('user-profile-id').innerText = user.id;
+
+            const userPosts = posts.filter(p => p.authorId === user.id);
+            renderPosts(userPosts, 'user-profile-posts-container');
+        }
+
+        function loadCreatePostInfo() {
+            if (!currentUser) return navigateTo('login-view');
+            document.getElementById('post-author-avatar').src = currentUser.avatar;
+            document.getElementById('post-author-name').innerText = currentUser.name;
+            document.getElementById('post-author-id').innerText = currentUser.id;
+            
+            // 清空表單
+            document.getElementById('post-title').value = '';
+            document.getElementById('post-content').value = '';
+            document.getElementById('post-image').value = '';
+        }
+
+        async function createPost() {
+            const title = document.getElementById('post-title').value.trim();
+            const content = document.getElementById('post-content').value.trim();
+            const fileInput = document.getElementById('post-image');
+
+            if (!title || !content) return alert('主題和內容都要填寫喔！');
+
+            let imageData = null;
+            if (fileInput.files.length > 0) {
+                imageData = await getBase64(fileInput.files[0]);
+            }
+
+            const newPost = {
+                postId: Date.now().toString(),
+                authorId: currentUser.id,
+                authorName: currentUser.name,
+                authorAvatar: currentUser.avatar,
+                title,
+                content,
+                image: imageData,
+                likes: 0,
+                comments: []
+            };
+
+            posts.unshift(newPost); // 加到最前面
+            saveData();
+            alert('貼文發布成功！🐾');
+            navigateTo('home-view');
+        }
+
+        // --- 分享區與貼文渲染 ---
+        function loadPublicPosts() {
+            renderPosts(posts, 'public-posts-container');
+        }
+
+        function renderPosts(postArray, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            if (postArray.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:gray;">目前還沒有貼文，趕快來搶頭香！</p>';
+                return;
+            }
+
+            postArray.forEach(post => {
+                // 渲染留言
+                let commentsHTML = '';
+                if (post.comments && post.comments.length > 0) {
+                    commentsHTML = post.comments.map(c => 
+                        `<div class="comment"><strong>${c.name}:</strong> ${c.text}</div>`
+                    ).join('');
+                } else {
+                    commentsHTML = `<p style="text-align:center; color:gray; font-size: 14px; margin: 10px 0;">目前還沒有留言，來搶頭香吧！🐾</p>`;
+                }
+
+                const isMyPost = currentUser && currentUser.id === post.authorId;
+                const deleteBtnHTML = isMyPost ? `<span class="action-icon" style="color:#ff6b6b; font-size:14px; margin-left:auto;" onclick="deletePost('${post.postId}')">🗑️ 刪除</span>` : '';
+
+                const postEl = document.createElement('div');
+                postEl.className = 'post';
+                postEl.innerHTML = `
+                    <div class="post-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="display: flex; align-items: center; cursor: pointer; transition: transform 0.2s;" onclick="navigateTo('user-profile-view', '${post.authorId}')" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                            <img class="avatar" src="${post.authorAvatar}">
+                            <div>
+                                <strong>${post.authorName}</strong> 
+                                <span style="font-size:12px; color:gray;">(@${post.authorId})</span>
+                            </div>
+                        </div>
+                        ${deleteBtnHTML}
+                    </div>
+                    <h3 style="margin: 5px 0;">${post.title}</h3>
+                    <p style="white-space: pre-wrap;">${post.content}</p>
+                    ${post.image ? `<img class="post-image" src="${post.image}">` : ''}
+                    
+                    <div class="actions">
+                        <span class="action-icon" onclick="likePost('${post.postId}')">❤️ ${post.likes}</span>
+                        <span class="action-icon" onclick="focusComment('${post.postId}')">💬 ${post.comments.length} 評論</span>
+                    </div>
+
+                    <div class="comments-section">
+                        ${commentsHTML}
+                        <div class="comment-input-area">
+                            <input type="text" id="comment-input-${post.postId}" placeholder="寫下你的評論...">
+                            <button class="btn" onclick="addComment('${post.postId}')">送出</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(postEl);
+            });
+        }
+
+        // --- 互動功能 (讚、留言) ---
+        function likePost(postId) {
+            if (!checkLoginForAction()) return;
+            const post = posts.find(p => p.postId === postId);
+            if (post) {
+                post.likes += 1;
+                saveData();
+                refreshCurrentView();
+            }
+        }
+
+        function focusComment(postId) {
+            if (!checkLoginForAction()) return;
+            document.getElementById(`comment-input-${postId}`).focus();
+        }
+
+        function addComment(postId) {
+            if (!checkLoginForAction()) return;
+            
+            const inputEl = document.getElementById(`comment-input-${postId}`);
+            const text = inputEl.value.trim();
+            if (!text) return alert('留言不能為空喔！');
+
+            const post = posts.find(p => p.postId === postId);
+            if (post) {
+                post.comments.push({ name: currentUser.name, text });
+                saveData();
+                refreshCurrentView();
+            }
+        }
+
+        function deletePost(postId) {
+            const post = posts.find(p => p.postId === postId);
+            if (!post) return;
+            
+            if (!currentUser || currentUser.id !== post.authorId) {
+                alert('您沒有權限刪除這篇貼文！');
+                return;
+            }
+
+            if (confirm('確定要刪除這篇貼文嗎？刪除後無法恢復喔！🐾')) {
+                posts = posts.filter(p => p.postId !== postId);
+                saveData();
+                refreshCurrentView();
+            }
+        }
+
+        // 檢查權限 (未登入則提示並導向)
+        function checkLoginForAction() {
+            if (!currentUser) {
+                if (confirm('是否有平台帳號？登入後才能與大家互動喔！🐶\n點擊「確定」前往登入/註冊頁面。')) {
+                    navigateTo('login-view');
+                }
+                return false;
+            }
+            return true;
+        }
+
+        // --- 輔助函式 ---
+        function saveData() {
+            localStorage.setItem('pet_users', JSON.stringify(users));
+            localStorage.setItem('pet_posts', JSON.stringify(posts));
+            localStorage.setItem('pet_currentUser', JSON.stringify(currentUser));
+        }
+
+        function refreshCurrentView() {
+            if (document.getElementById('public-view').classList.contains('active')) loadPublicPosts();
+            if (document.getElementById('home-view').classList.contains('active')) loadPersonalHome();
+        }
+
+        // 將圖片轉換為 Base64 格式以存入 localStorage
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // 啟動應用程式
+        init();
+
+    </script>
+</body>
+</html>
